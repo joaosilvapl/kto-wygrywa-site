@@ -148,13 +148,11 @@
         </div>
       </div>
 
-      <div class="bottom-label" id="last-updated"></div>
     </div>
 
     <script>
       const summary = document.querySelector("#summary");
       const historyTable = document.querySelector("#history");
-      const lastUpdated = document.querySelector("#last-updated");
 
       fetch("history.json")
         .then((response) => {
@@ -182,11 +180,9 @@
             Zwycięstwa Agaty: ${totals.Agata}<br />
             Zwycięstwa João: ${totals["João"]}<br />
             Remis: ${totals.Remis}`;
-          lastUpdated.textContent = `Ostatnia aktualizacja: ${matches[0].date}`;
         })
         .catch((error) => {
           summary.textContent = error.message;
-          lastUpdated.textContent = "Nie udało się wczytać danych.";
         });
     </script>
   </body>
