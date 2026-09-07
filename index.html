@@ -129,10 +129,8 @@
       <h1>Kto wygrywa?</h1>
 
       <div class="cards">
-        <div class="summary">
-          <strong>Podsumowanie:</strong> Zwycięstwa Agaty: 3<br />
-          Zwycięstwa João: 4<br />
-          Remis: 1
+        <div class="summary" id="summary">
+          <strong>Podsumowanie:</strong>
         </div>
 
         <div class="history-card">
@@ -145,45 +143,51 @@
                 <th>Wynik</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>22.8.2026</td>
-                <td>5:0 dla Agaty</td>
-              </tr>
-              <tr>
-                <td>15.8.2026</td>
-                <td>3:2 dla Agaty</td>
-              </tr>
-              <tr>
-                <td>8.8.2026</td>
-                <td>4:2 dla Agaty</td>
-              </tr>
-              <tr>
-                <td>1.8.2026</td>
-                <td>4:1 dla João</td>
-              </tr>
-              <tr>
-                <td>18.7.2026</td>
-                <td>3:2 dla João</td>
-              </tr>
-              <tr>
-                <td>11.7.2026</td>
-                <td>3:2 dla João</td>
-              </tr>
-              <tr>
-                <td>1.5.2026</td>
-                <td>Remis</td>
-              </tr>
-              <tr>
-                <td>12.4.2026</td>
-                <td>3:1 dla João</td>
-              </tr>
-            </tbody>
+            <tbody id="history"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="bottom-label">Ostatnia aktualizacja: 22.8.2026</div>
+      <div class="bottom-label" id="last-updated"></div>
     </div>
+
+    <script>
+      const summary = document.querySelector("#summary");
+      const historyTable = document.querySelector("#history");
+      const lastUpdated = document.querySelector("#last-updated");
+
+      fetch("history.json")
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Nie udało się wczytać historii.");
+          }
+          return response.json();
+        })
+        .then((matches) => {
+          const totals = { Agata: 0, "João": 0, Remis: 0 };
+
+          matches.forEach((match) => {
+            totals[match.winner] += 1;
+
+            const row = document.createElement("tr");
+            const dateCell = document.createElement("td");
+            const resultCell = document.createElement("td");
+            dateCell.textContent = match.date;
+            resultCell.textContent = match.result;
+            row.append(dateCell, resultCell);
+            historyTable.append(row);
+          });
+
+          summary.innerHTML = `<strong>Podsumowanie:</strong>
+            Zwycięstwa Agaty: ${totals.Agata}<br />
+            Zwycięstwa João: ${totals["João"]}<br />
+            Remis: ${totals.Remis}`;
+          lastUpdated.textContent = `Ostatnia aktualizacja: ${matches[0].date}`;
+        })
+        .catch((error) => {
+          summary.textContent = error.message;
+          lastUpdated.textContent = "Nie udało się wczytać danych.";
+        });
+    </script>
   </body>
 </html>
